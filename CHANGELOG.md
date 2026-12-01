@@ -116,6 +116,7 @@
 * 3.3.13 [\#5678](https://github.com/rvm/rvm/pull/5678)
 * 4.0.9 [\#5676](https://github.com/rvm/rvm/pull/5676)
 * 4.1.0-preview1 [\#5673](https://github.com/rvm/rvm/pull/5673)
+* 3.3.14, 3.4.13, 4.0.10 [\#5682](https://github.com/rvm/rvm/pull/5682)
 
 ##### TruffleRuby
 
@@ -124,7 +125,7 @@
 * 21.2.0, 21.2.0.1, 21.3.0 [\#5137](https://github.com/rvm/rvm/pull/5137)
 * 22.0.0.2 [\#5177](https://github.com/rvm/rvm/pull/5177)
 * 22.1.0 [\#5206](https://github.com/rvm/rvm/pull/5206)
-* 22.2.0, 22.3.0, 22.3.1, 23.0.0-preview1, 23.0.0, 23.1.0, 23.1.1, 23.1.2, 24.0.0, 24.0.1, 24.0.2, 24.1.0, 24.1.1, 24.1.2, 24.2.0, 24.2.1, 25.0.0, 33.0.0, 33.0.1, 34.0.0, 34.0.1
+* 22.2.0, 22.3.0, 22.3.1, 23.0.0-preview1, 23.0.0, 23.1.0, 23.1.1, 23.1.2, 24.0.0, 24.0.1, 24.0.2, 24.1.0, 24.1.1, 24.1.2, 24.2.0, 24.2.1, 25.0.0, 33.0.0, 33.0.1, 34.0.0, 34.0.1, 40.0.0, 40.1.0
 
 ##### JRuby
 * 9.2.15.0 and 9.2.16.0 [\#5056](https://github.com/rvm/rvm/pull/5056)
@@ -173,8 +174,12 @@
 * 10.0.4.0 [\#5637](https://github.com/rvm/rvm/pull/5637)
 * 10.0.5.0 [\#5642](https://github.com/rvm/rvm/pull/5642)
 * 10.0.6.0 [\#5660](https://github.com/rvm/rvm/pull/5660)
+* 10.0.7.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.0.8.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
 * 10.1.0.0 [\#5645](https://github.com/rvm/rvm/pull/5645)
 * 10.1.1.0 [\#5664](https://github.com/rvm/rvm/pull/5664)
+* 10.1.2.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.1.3.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
 
 ##### Railsexpress patches
 
