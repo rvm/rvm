@@ -165,6 +165,8 @@
 * 9.4.13.0 [\#5573](https://github.com/rvm/rvm/pull/5573)
 * 9.4.14.0 [\#5583](https://github.com/rvm/rvm/pull/5583)
 * 9.4.15.0 [\#5659](https://github.com/rvm/rvm/pull/5659)
+* 9.4.16.0 [\#5689](https://github.com/rvm/rvm/pull/5689)
+* 9.4.16.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
 * 10.0.0.0 [\#5561](https://github.com/rvm/rvm/pull/5561)
 * 10.0.0.1 [\#5567](https://github.com/rvm/rvm/pull/5567)
 * 10.0.1.0 [\#5575](https://github.com/rvm/rvm/pull/5575)
@@ -175,10 +177,12 @@
 * 10.0.6.0 [\#5660](https://github.com/rvm/rvm/pull/5660)
 * 10.0.7.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
 * 10.0.8.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.0.8.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
 * 10.1.0.0 [\#5645](https://github.com/rvm/rvm/pull/5645)
 * 10.1.1.0 [\#5664](https://github.com/rvm/rvm/pull/5664)
 * 10.1.2.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
 * 10.1.3.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.1.3.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
 
 ##### Railsexpress patches
 
