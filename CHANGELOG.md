@@ -51,6 +51,7 @@
 * Update TruffleRuby dependencies for TruffleRuby 33+ [\#5632](https://github.com/rvm/rvm/pull/5632)
 * Avoid undefined `rvm_shell_nounset` variable [\#5638](https://github.com/rvm/rvm/pull/5638)
 * Fix `unbound variable` errors with `set -u` (nounset) when loading RVM, running its commands and changing into project directories, including environments without `USER` [\#5691](https://github.com/rvm/rvm/pull/5691)
+* Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#TBD](https://github.com/rvm/rvm/pull/TBD)
 
 #### New interpreters
 
