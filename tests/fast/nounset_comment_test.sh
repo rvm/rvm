@@ -23,4 +23,15 @@ bash -c 'source "$rvm_path/scripts/rvm"; set -u; cd "$1"; rvm current' _ $d/syst
 bash -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"; rvm current' _ $d/system 2>&1 # status=0; match=/^system$/; match!=/unbound variable/
 bash -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"' _ $d/missing 2>&1 # status=0; match=/3.3.99 is not installed/; match!=/unbound variable/
 bash -u -c 'source "$rvm_path/scripts/rvm"; rvm_trust_rvmrcs_flag=1; cd "$1"; rvm current' _ $d/rvmrc 2>&1 # status=0; match=/^system$/; match!=/unbound variable/
+
+: cd hook under nounset into a project with an installed Ruby and a new .ruby-gemset
+rvm try_install 3.3.13
+mkdir -p $d/managed
+echo "3.3.13" > $d/managed/.ruby-version
+echo "nounset-test" > $d/managed/.ruby-gemset
+rvm 3.3.13 do rvm --force gemset delete nounset-test
+bash -c 'source "$rvm_path/scripts/rvm"; set -u; cd "$1"; rvm current; echo "GEM_HOME=$GEM_HOME"; echo "GEM_PATH=$GEM_PATH"; [[ $- == *u* ]] && echo "nounset=on"' _ $d/managed 2>&1 # status=0; match=/^ruby-3.3.13@nounset-test$/; match=/^GEM_HOME=.*\/gems\/ruby-3.3.13@nounset-test$/; match=/^GEM_PATH=.*\/gems\/ruby-3.3.13@nounset-test:.*\/gems\/ruby-3.3.13@global$/; match=/^nounset=on$/; match!=/unbound variable/
+rvm 3.3.13 do rvm --force gemset delete nounset-test
+bash -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"; rvm current; echo "GEM_HOME=$GEM_HOME"; echo "GEM_PATH=$GEM_PATH"; [[ $- == *u* ]] && echo "nounset=on"' _ $d/managed 2>&1 # status=0; match=/^ruby-3.3.13@nounset-test$/; match=/^GEM_HOME=.*\/gems\/ruby-3.3.13@nounset-test$/; match=/^GEM_PATH=.*\/gems\/ruby-3.3.13@nounset-test:.*\/gems\/ruby-3.3.13@global$/; match=/^nounset=on$/; match!=/unbound variable/
+rvm 3.3.13 do rvm --force gemset delete nounset-test
 rm -rf $d
