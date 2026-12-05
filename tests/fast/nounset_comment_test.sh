@@ -34,4 +34,22 @@ bash -c 'source "$rvm_path/scripts/rvm"; set -u; cd "$1"; rvm current; echo "GEM
 rvm 3.3.13 do rvm --force gemset delete nounset-test
 bash -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"; rvm current; echo "GEM_HOME=$GEM_HOME"; echo "GEM_PATH=$GEM_PATH"; [[ $- == *u* ]] && echo "nounset=on"' _ $d/managed 2>&1 # status=0; match=/^ruby-3.3.13@nounset-test$/; match=/^GEM_HOME=.*\/gems\/ruby-3.3.13@nounset-test$/; match=/^GEM_PATH=.*\/gems\/ruby-3.3.13@nounset-test:.*\/gems\/ruby-3.3.13@global$/; match=/^nounset=on$/; match!=/unbound variable/
 rvm 3.3.13 do rvm --force gemset delete nounset-test
+
+: zsh, loading and running RVM commands with nounset enabled
+zsh -f -u -c 'source "$rvm_path/scripts/rvm" && rvm current' 2>&1 # status=0; match!=/parameter not set/
+zsh -f -c 'source "$rvm_path/scripts/rvm"; setopt nounset; rvm use system && rvm current; [[ -o nounset ]] && echo "nounset=on"' 2>&1 # status=0; match=/^system$/; match=/^nounset=on$/; match!=/parameter not set/
+zsh -f -c 'source "$rvm_path/scripts/rvm"; rvm use system >/dev/null; [[ -o nounset ]] || echo "nounset=off"' 2>&1 # status=0; match=/^nounset=off$/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; rvm' 2>&1 # status=0; match=/Usage/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; rvm info' 2>&1 # status=0; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; rvm debug' 2>&1 # status=0; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; rvm use 9.9.9; [[ -o nounset ]] && echo "nounset=on"' 2>&1 # status=0; match=/is not installed/; match=/^nounset=on$/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; source "$rvm_path/scripts/initialize"; __rvm_teardown_final; [[ -o nounset ]] && echo "nounset=on"' 2>&1 # status=0; match=/^nounset=on$/; match!=/parameter not set/
+
+: zsh, cd hook under nounset into projects with .ruby-version and .rvmrc
+zsh -f -c 'source "$rvm_path/scripts/rvm"; setopt nounset; cd "$1"; rvm current' _ $d/system 2>&1 # status=0; match=/^system$/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"; rvm current' _ $d/system 2>&1 # status=0; match=/^system$/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"' _ $d/missing 2>&1 # status=0; match=/3.3.99 is not installed/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; rvm_trust_rvmrcs_flag=1; cd "$1"; rvm current; [[ -o nounset ]] && echo "nounset=on"' _ $d/rvmrc 2>&1 # status=0; match=/^system$/; match=/^nounset=on$/; match!=/parameter not set/
+zsh -f -u -c 'source "$rvm_path/scripts/rvm"; cd "$1"; rvm current; echo "GEM_HOME=$GEM_HOME"; [[ -o nounset ]] && echo "nounset=on"' _ $d/managed 2>&1 # status=0; match=/^ruby-3.3.13@nounset-test$/; match=/^GEM_HOME=.*\/gems\/ruby-3.3.13@nounset-test$/; match=/^nounset=on$/; match!=/parameter not set/
+rvm 3.3.13 do rvm --force gemset delete nounset-test
 rm -rf $d
