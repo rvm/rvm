@@ -54,6 +54,10 @@
 * Fix `unbound variable` errors with `set -u` (nounset) when loading RVM, running its commands and changing into project directories, including environments without `USER` [\#5691](https://github.com/rvm/rvm/pull/5691)
 * Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
 
+#### Documentation
+
+* Document RVM hook locations, events, trust requirements and examples [\#5580](https://github.com/rvm/rvm/issues/5580)
+
 #### New interpreters
 
 ##### MRI
