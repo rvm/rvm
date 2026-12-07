@@ -53,6 +53,7 @@
 * Avoid undefined `rvm_shell_nounset` variable [\#5638](https://github.com/rvm/rvm/pull/5638)
 * Fix `unbound variable` errors with `set -u` (nounset) when loading RVM, running its commands and changing into project directories, including environments without `USER` [\#5691](https://github.com/rvm/rvm/pull/5691)
 * Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
+* Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
 
 #### New interpreters
 
