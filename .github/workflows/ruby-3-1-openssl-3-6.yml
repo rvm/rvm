@@ -1,14 +1,22 @@
-name: Ruby 3.1.7 with OpenSSL 3.6.0
+name: Ruby 3.1 with OpenSSL 3.6.0
+run-name: Ruby ${{ inputs.ruby_version }} with OpenSSL 3.6.0
 
 on:
-  pull_request:
-    paths:
-      - .github/workflows/ruby-3-1-openssl-3-6.yml
-      - install
-      - patches/ruby/3.1.7/**
-      - patchsets/ruby/3.1.7/**
-      - scripts/**
   workflow_dispatch:
+    inputs:
+      ruby_version:
+        description: Ruby 3.1.x version to build from source
+        type: choice
+        default: 3.1.7
+        options:
+          - 3.1.0
+          - 3.1.1
+          - 3.1.2
+          - 3.1.3
+          - 3.1.4
+          - 3.1.5
+          - 3.1.6
+          - 3.1.7
 
 permissions:
   contents: read
@@ -19,6 +27,7 @@ jobs:
     timeout-minutes: 20
     env:
       SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      TARGET_RUBY_VERSION: ${{ inputs.ruby_version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -44,15 +53,15 @@ jobs:
 
       - run: ./install
 
-      - name: Build Ruby 3.1.7 from source and verify HTTPS
+      - name: Build Ruby ${{ inputs.ruby_version }} from source and verify HTTPS
         shell: bash
         run: |
           # shellcheck source=/dev/null
           source ~/.rvm/scripts/rvm
-          rvm install 3.1.7 --disable-binary --with-openssl-dir="$OPENSSL_PREFIX"
-          rvm use 3.1.7
+          rvm install "$TARGET_RUBY_VERSION" --disable-binary --with-openssl-dir="$OPENSSL_PREFIX"
+          rvm use "$TARGET_RUBY_VERSION"
           ruby -ropenssl -rnet/http <<'RUBY'
-          abort "Unexpected Ruby version: #{RUBY_VERSION}" unless RUBY_VERSION == "3.1.7"
+          abort "Unexpected Ruby version: #{RUBY_VERSION}" unless RUBY_VERSION == ENV.fetch("TARGET_RUBY_VERSION")
           version = OpenSSL::OPENSSL_LIBRARY_VERSION
           abort "Unexpected OpenSSL version: #{version}" unless version.start_with?("OpenSSL 3.6.0 ")
           abort "TLS peer verification disabled" unless OpenSSL::SSL::SSLContext::DEFAULT_PARAMS[:verify_mode] == OpenSSL::SSL::VERIFY_PEER
