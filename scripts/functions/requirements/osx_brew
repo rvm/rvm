@@ -280,10 +280,6 @@ requirements_osx_brew_define_gcc()
             rvm_configure_flags+=( --llvm-config="$(brew --prefix llvm@5)/bin/llvm-config" )
             ;;
 
-        (truffleruby*)
-            requirements_check libyaml
-            ;;
-
         (*)
           # Install gcc from brew only for macOS earlier then Mojave (10.14)
           if __rvm_version_compare "${_system_version}" -lt 10.14
@@ -318,6 +314,12 @@ requirements_osx_brew_define_openssl()
       brew_openssl_package="openssl"
       ;;
 
+    (ruby-2*|ruby-3.0*)
+      brew_openssl_package="openssl@1.1"
+      # Needed for older openssl: https://bugs.ruby-lang.org/issues/18763
+      export PKG_CONFIG_PATH="$(brew --prefix openssl@1.1)/lib/pkgconfig:$PKG_CONFIG_PATH"
+      ;;
+
     (ree-1.8*)
       brew_openssl_package="openssl"
       ;;
@@ -326,12 +328,9 @@ requirements_osx_brew_define_openssl()
       brew_openssl_package="openssl"
       ;;
 
-    (truffleruby*)
-      brew_openssl_package="openssl"
-      ;;
-
     (*)
-      brew_openssl_package="openssl@1.1"
+      brew_openssl_package="openssl@3"
+      export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig:$PKG_CONFIG_PATH"
       ;;
   esac
 
@@ -341,7 +340,7 @@ requirements_osx_brew_define_openssl()
 requirements_osx_brew_libs_default()
 {
   brew_libs=(
-    autoconf automake libtool pkg-config coreutils
+    autoconf automake libtool pkgconf coreutils
   )
   brew_libs_conf=(
     libyaml libksba readline zlib
@@ -383,7 +382,7 @@ requirements_osx_brew_define()
       ;;
 
     (truffleruby*)
-      requirements_osx_brew_libs_default "$1"
+      requirements_check ca-certificates
       ;;
 
     (ruby*head)
@@ -434,7 +433,7 @@ After installation open Xcode, go to Downloads and install Command Line Tools.
       return $ret
     }
   fi
-  brew update ||
+  [ -n "$RVM_SKIP_BREW_UPDATE" ] || brew update ||
   {
     \typeset ret=$?
     rvm_error "Failed to update Homebrew, follow instructions at
@@ -452,7 +451,7 @@ requirements_osx_brew_install_brew_setup()
     __rvm_version_compare "${_system_version}" -ge 10.5
   then
     homebrew_repo="Homebrew/brew"
-    homebrew_installer="https://raw.githubusercontent.com/Homebrew/install/master/install"
+    homebrew_installer="https://raw.githubusercontent.com/Homebrew/install/master/install.sh"
     homebrew_name="Homebrew"
   else
     homebrew_repo="mistydemeo/tigerbrew"
@@ -534,6 +533,11 @@ requirements_osx_brew_ensure_brew_can_install()
   \typeset __celar_path
   __celar_path="$(brew --cellar)"
   if
+    [[ -x /opt/workbrew/bin/brew ]]
+  then
+    # Workbrew still installs with a non-writable Homebrew.
+    return 0
+  elif
     [[ ! -w "${__celar_path%/*}/bin" ]]
   then
     rvm_error "ERROR: '${__celar_path%/*}/bin' is not writable - it is required for Homebrew, try 'brew doctor' to fix it!"

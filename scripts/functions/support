@@ -179,15 +179,15 @@ __rvm_setup_utils_functions()
   gnu_utils=( awk cp date find sed tail tar xargs )
   gnu_missing=()
 
-  if is_a_function __rvm_setup_utils_functions_${_system_name}
-  then __rvm_setup_utils_functions_${_system_name} "$@" || return $?
+  if is_a_function __rvm_setup_utils_functions_${_system_name:-}
+  then __rvm_setup_utils_functions_${_system_name:-} "$@" || return $?
   else __rvm_setup_utils_functions_Other "$@" || return $?
   fi
 }
 
 __rvm_setup_utils_functions_Solaris()
 {
-  case "${_system_version}" in
+  case "${_system_version:-}" in
     (10)
       gnu_tools_path=/opt/csw/bin
       gnu_prefix="g"
@@ -203,14 +203,14 @@ __rvm_setup_utils_functions_Solaris()
   else gnu_missing+=( ${gnu_prefix}grep )
   fi
 
-  if [[ "${_system_name}" == "OpenIndiana" || "${_system_version}" == "11" ]]
+  if [[ "${_system_name:-}" == "OpenIndiana" || "${_system_version:-}" == "11" ]]
   then __rvm_stat() { \command \stat "$@" || return $?; }
   elif [[ -x $gnu_tools_path/${gnu_prefix}stat ]]
   then eval "__rvm_stat() { $gnu_tools_path/${gnu_prefix}stat \"\$@\" || return \$?; }"
   else gnu_missing+=( ${gnu_prefix}stat )
   fi
 
-  if [[ "${_system_name}" == "SmartOS" ]]
+  if [[ "${_system_name:-}" == "SmartOS" ]]
   then __rvm_which() { \command \which "$@" || return $?; }
   elif [[ -x $gnu_tools_path/${gnu_prefix}which ]]
   then eval "__rvm_which() { $gnu_tools_path/${gnu_prefix}which \"\$@\" || return \$?; }"
@@ -229,7 +229,7 @@ __rvm_setup_utils_functions_Solaris()
     (( ${#gnu_missing[@]} ))
   then
     rvm_error "ERROR: Missing GNU tools: ${gnu_missing[@]}. Make sure they are installed in '$gnu_tools_path/' before using RVM!"
-    if [[ "${_system_name} ${_system_version}" == "Solaris 10" ]]
+    if [[ "${_system_name:-} ${_system_version:-}" == "Solaris 10" ]]
     then rvm_error "You might want to look at OpenCSW project to install the above mentioned tools (https://www.opencsw.org/about)"
     fi
     exit 200
@@ -306,8 +306,8 @@ __rvm_setup_statf_function || return $?
 
 __rvm_setup_sudo_function()
 {
-  if is_a_function __rvm_setup_sudo_function_${_system_name}
-  then __rvm_setup_sudo_function_${_system_name} "$@" || return $?
+  if is_a_function __rvm_setup_sudo_function_${_system_name:-}
+  then __rvm_setup_sudo_function_${_system_name:-} "$@" || return $?
   else __rvm_setup_sudo_function_Other "$@" || return $?
   fi
 }
@@ -347,6 +347,36 @@ __rvm_setup_sudo_function_Solaris()
   fi
 }
 
+__rvm_setup_sudo_function_BSD()
+{
+  if
+    __rvm_which doas &>/dev/null
+  then
+    __rvm_sudo()
+    {
+      if [[ $1 == "-p" ]]; then
+        shift 2
+      fi
+      \command \doas "$@"
+    }
+  else
+    __rvm_sudo()
+    {
+      \command \sudo "$@"
+    }
+  fi
+}
+
+__rvm_setup_sudo_function_OpenBSD()
+{
+  __rvm_setup_sudo_function_BSD "$@"
+}
+
+__rvm_setup_sudo_function_FreeBSD()
+{
+  __rvm_setup_sudo_function_BSD "$@"
+}
+
 __rvm_setup_sudo_function_Other()
 {
   if
@@ -368,7 +398,7 @@ __rvm_setup_sudo_function || return $?
 other_utils=( ant automake autoreconf libtoolize make mount patch readlink )
 
 if
-  [[ "${_system_name} ${_system_version}" == "Solaris 10" ]]
+  [[ "${_system_name:-} ${_system_version:-}" == "Solaris 10" ]]
 then
   __rvm_ant()        { /usr/sfw/bin/ant        "$@" || return $?; }
   __rvm_automake()   { /opt/csw/bin/automake   "$@" || return $?; }
@@ -418,7 +448,7 @@ __rvm_curl()
 (
   \typeset curl_path
   if
-    [[ "${_system_name} ${_system_version}" == "Solaris 10" ]] &&
+    [[ "${_system_name:-} ${_system_version:-}" == "Solaris 10" ]] &&
     ! __rvm_which curl >/dev/null 2>&1
   then
     curl_path=/opt/csw/bin/
@@ -501,7 +531,7 @@ __rvm_string_includes()
 
 __function_on_stack()
 {
-  __rvm_string_includes "${FUNCNAME[*]}" "$@" || return $?
+  __rvm_string_includes "${FUNCNAME[*]:-}" "$@" || return $?
 }
 
 # read lines from file / stdin(-)
