@@ -54,7 +54,7 @@
 * Fix `unbound variable` errors with `set -u` (nounset) when loading RVM, running its commands and changing into project directories, including environments without `USER` [\#5691](https://github.com/rvm/rvm/pull/5691)
 * Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
 * Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
-* Fix Ruby 3.1.7 build and HTTPS with OpenSSL 3.6 [\#5679](https://github.com/rvm/rvm/pull/5679)
+* Fix Ruby 3.1.x source builds and HTTPS certificate verification with OpenSSL 3.6 by backporting ruby/openssl fixes [\#5697](https://github.com/rvm/rvm/pull/5697) [\#5679](https://github.com/rvm/rvm/pull/5679)
 
 #### New interpreters
 
