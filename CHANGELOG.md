@@ -55,6 +55,10 @@
 * Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
 * Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
 
+#### Documentation
+
+* Document RVM hook locations, events, trust requirements and examples [\#5580](https://github.com/rvm/rvm/issues/5580)
+
 #### New interpreters
 
 ##### MRI
