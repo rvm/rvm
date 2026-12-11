@@ -1,0 +1,81 @@
+name: Ruby 3.1 with OpenSSL 3.6.0
+run-name: Ruby ${{ inputs.ruby_version }} with OpenSSL 3.6.0
+
+on:
+  workflow_dispatch:
+    inputs:
+      ruby_version:
+        description: Ruby 3.1.x version to build from source
+        type: choice
+        default: 3.1.7
+        options:
+          - 3.1.0
+          - 3.1.1
+          - 3.1.2
+          - 3.1.3
+          - 3.1.4
+          - 3.1.5
+          - 3.1.6
+          - 3.1.7
+
+permissions:
+  contents: read
+
+jobs:
+  source-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      TARGET_RUBY_VERSION: ${{ inputs.ruby_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure OpenSSL paths
+        run: |
+          {
+            echo "OPENSSL_PREFIX=$RUNNER_TEMP/openssl-3.6.0-install"
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/openssl-3.6.0-install/lib"
+            echo "PKG_CONFIG_PATH=$RUNNER_TEMP/openssl-3.6.0-install/lib/pkgconfig"
+          } >> "$GITHUB_ENV"
+
+      - name: Build OpenSSL 3.6.0
+        run: |
+          curl --fail --location --retry 3 \
+            --output "$RUNNER_TEMP/openssl-3.6.0.tar.gz" \
+            https://github.com/openssl/openssl/releases/download/openssl-3.6.0/openssl-3.6.0.tar.gz
+          echo "b6a5f44b7eb69e3fa35dbf15524405b44837a481d43d81daddde3ff21fcbb8e9  $RUNNER_TEMP/openssl-3.6.0.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/openssl-3.6.0.tar.gz" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/openssl-3.6.0"
+          ./Configure --prefix="$OPENSSL_PREFIX" --openssldir=/etc/ssl --libdir=lib shared no-tests
+          make -j"$(nproc)"
+          make install_sw
+
+      - run: ./install
+
+      - name: Build Ruby ${{ inputs.ruby_version }} from source and verify HTTPS
+        shell: bash
+        run: |
+          # shellcheck source=/dev/null
+          source ~/.rvm/scripts/rvm
+          rvm install "$TARGET_RUBY_VERSION" --disable-binary --with-openssl-dir="$OPENSSL_PREFIX"
+          rvm use "$TARGET_RUBY_VERSION"
+          ruby -ropenssl -rnet/http <<'RUBY'
+          abort "Unexpected Ruby version: #{RUBY_VERSION}" unless RUBY_VERSION == ENV.fetch("TARGET_RUBY_VERSION")
+          version = OpenSSL::OPENSSL_LIBRARY_VERSION
+          abort "Unexpected OpenSSL version: #{version}" unless version.start_with?("OpenSSL 3.6.0 ")
+          abort "TLS peer verification disabled" unless OpenSSL::SSL::SSLContext::DEFAULT_PARAMS[:verify_mode] == OpenSSL::SSL::VERIFY_PEER
+          key = OpenSSL::PKey::RSA.new(2048)
+          cert = OpenSSL::X509::Certificate.new
+          cert.version = 2
+          cert.serial = 1
+          cert.subject = cert.issuer = OpenSSL::X509::Name.parse("/CN=untrusted")
+          cert.public_key = key.public_key
+          cert.not_before = Time.now - 60
+          cert.not_after = Time.now + 60
+          cert.sign(key, OpenSSL::Digest::SHA256.new)
+          abort "An untrusted certificate was accepted" if OpenSSL::SSL::SSLContext::DEFAULT_CERT_STORE.verify(cert)
+          response = Net::HTTP.get_response(URI("https://rubygems.org/"))
+          abort "HTTPS returned #{response.code}" unless response.code.to_i.between?(200, 399)
+          puts "Ruby #{RUBY_VERSION} with #{version} HTTPS passed"
+          RUBY
