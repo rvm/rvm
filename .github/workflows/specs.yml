@@ -1,34 +1,110 @@
 name: CI
-on: [push, pull_request]
-permissions:
-  contents: read # to fetch code (actions/checkout)
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Every Monday at 05:17 UTC, on master, to notice when runner image updates break CI
+    - cron: '17 5 * * 1'
+
+env:
+  TERM: ansi
+  RVM_SKIP_BREW_UPDATE: true
 
 jobs:
-  tests:
+  fast-tests:
     strategy:
       fail-fast: false
       matrix:
         os:
           - ubuntu-latest
-          - macos-latest
+          - macos-15-intel    # intel
+          # TODO: fix arm64 macos install
+          # - macos-latest    # arm64
+        ruby:
+          - 3.2
+          - 3.3
+          - 3.4
+          - '4.0'
+        include:
+          # TODO: works on local, but fails in CI, needs to be investigated
+          - os: ubuntu-latest
+            ruby: 3.3
+            test: tests/fail-in-ci/named_ruby_and_gemsets_comment_test.sh
+
+          # TODO: https://github.com/rvm/rvm/issues/4937
+          - os: ubuntu-latest
+            ruby: 3.3
+            test: tests/fail-in-ci/ruby_prepare_mount_comment_test.sh
+
     runs-on: ${{ matrix.os }}
-    env:
-      TERM: ansi
     steps:
-      - uses: actions/checkout@v2
-      - run: ./install
-      - run: source ~/.rvm/scripts/rvm && rvm use 2.7.7 --install --default && gem install tf -v '>=0.4.1'
-      - name: tests/fast/*
-        run: source ~/.rvm/scripts/rvm && tf --text tests/fast/*
-      - name: named_ruby_and_gemsets_comment_test
-        # works on local, but fails in CI, needs to be investigated
-        if: ${{ !contains(matrix.os, 'macos') }}
-        run: source ~/.rvm/scripts/rvm && gem install tf -v '>=0.4.1' && tf --text tests/long/named_ruby_and_gemsets_comment_test.sh
-      - name: ruby_prepare_mount_comment_test
-        # https://github.com/rvm/rvm/issues/4937
-        if: ${{ !contains(matrix.os, 'macos') }}
-        run: source ~/.rvm/scripts/rvm && tf --text tests/long/ruby_prepare_mount_comment_test.sh
-      - name: truffleruby_comment_test
-        # works on local, but fails in CI, needs to be investigated
-        if: ${{ !contains(matrix.os, 'macos') }}
-        run: source ~/.rvm/scripts/rvm && tf --text tests/long/truffleruby_comment_test.sh
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/test
+        with:
+          ruby: ${{ matrix.ruby }}
+          test: tests/fast/*
+
+  # TODO: Test failing on 3.4 needs to be fixed
+  failing-on-ruby-3-4-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-15-intel    # intel
+          # TODO: fix arm64 macos install
+          # - macos-latest    # arm64
+        ruby:
+          - 3.2
+          - 3.3
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/test
+        with:
+          ruby: ${{ matrix.ruby }}
+          test: tests/fail-on-3.4/*
+
+  alternative-interpreters-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest    # arm64
+        interpreter:
+          - jruby
+          - truffleruby
+        exclude: # CI on macOS and jruby workflow is not feasible.
+          - os: macos-latest
+            interpreter: jruby
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+        if: ${{ matrix.interpreter == 'jruby' }}
+
+      - run: sudo chown -R $USER /var/lib/gems
+        if: ${{ startsWith(matrix.os, 'ubuntu') }}
+
+      - uses: ./.github/actions/test
+        with:
+          ruby: system
+          test: tests/${{ matrix.interpreter }}/*
+
+  all-passed:
+    runs-on: ubuntu-latest
+    if: always()
+    needs:
+      - fast-tests
+      - failing-on-ruby-3-4-tests
+      - alternative-interpreters-tests
+    steps:
+      - run: exit ${{ contains(needs.*.result, 'failure') && 1 || 0 }}

@@ -74,6 +74,7 @@ __rvm_parse_args()
 
   rvm_action="${rvm_action:-""}"
   rvm_parse_break=0
+  [[ -n "${rvm_ruby_args[*]+set}" ]] || rvm_ruby_args=()
 
   if
     [[ " $* " == *" --trace "* ]]
@@ -131,9 +132,9 @@ __rvm_parse_args()
             rvm_action=$rvm_token
             rvm_ruby_args=()
             __rvm_parse_args_find_known_flags rvm_ruby_args  "$next_token" "$@"
-            : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]}:
-            next_token="${rvm_ruby_args[__array_start]}"
-            rvm_gemset_name="${rvm_ruby_args[__array_start+1]}"
+            : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]:-}:
+            next_token="${rvm_ruby_args[__array_start]:-}"
+            rvm_gemset_name="${rvm_ruby_args[__array_start+1]:-}"
 
             case "${next_token:-help}" in
               (help)
@@ -236,7 +237,7 @@ __rvm_parse_args()
                 "${next_token:-}" == *tar.gz
               ]]
             do
-              rvm_ruby_args=("$next_token" "${rvm_ruby_args[@]}")
+              rvm_ruby_args=("$next_token" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"})
               next_token="${1:-}"
               (( $# == 0 )) || shift
             done
@@ -497,7 +498,7 @@ __rvm_parse_args()
                 "${next_token:-}" == *":"*
               ]]
             do
-              rvm_ruby_args=("${rvm_ruby_args[@]}" "$next_token")
+              rvm_ruby_args=(${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"} "$next_token")
               next_token="${1:-}"
               (( $# == 0 )) || shift
             done
@@ -822,7 +823,7 @@ __rvm_parse_args()
     fi
   done
 
-  : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]}:
+  : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]:-}:
   if
     [[ -n "${rvm_error_message:-""}" ]]
   then
@@ -857,7 +858,7 @@ rvm()
   (( $# == 0 )) || shift
   __rvm_parse_args "$@"
   result=$?
-  : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]}:
+  : rvm_ruby_args:${#rvm_ruby_args[@]}:${rvm_ruby_args[*]:-}:
 
   (( ${rvm_trace_flag:-0} == 0 )) || set -o xtrace
 
@@ -870,21 +871,21 @@ rvm()
       ;;
     switch)
       if rvm_is_a_shell_function
-      then __rvm_switch "${rvm_ruby_args[@]}"
+      then __rvm_switch ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       fi
       ;;
     inspect|strings|version|remote_version)
       __rvm_${rvm_action}
       ;;
     ls|list)
-      "$rvm_scripts_path/list" "${rvm_ruby_args[@]}"
+      "$rvm_scripts_path/list" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
     # TODO: Make debug run in the current environment, issues with not exported vars.
     debug)
       rvm_is_not_a_shell_function="${rvm_is_not_a_shell_function}" "$rvm_scripts_path/info" '' debug
       ;;
     info)
-      rvm_is_not_a_shell_function="${rvm_is_not_a_shell_function}" "$rvm_scripts_path/${rvm_action}" "${rvm_ruby_args[@]}"
+      rvm_is_not_a_shell_function="${rvm_is_not_a_shell_function}" "$rvm_scripts_path/${rvm_action}" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
     reset)
       source "$rvm_scripts_path/functions/${rvm_action}"
@@ -903,7 +904,7 @@ rvm()
       (( $# == 0 )) || shift
       [[ "$next_token" == "${rvm_action}" ]] && shift
 
-      __rvm_cli_rvm_get "${rvm_ruby_args[@]}"
+      __rvm_cli_rvm_get ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     current)
@@ -916,22 +917,22 @@ rvm()
       if (( $# )) && [[ "$next_token" == "${rvm_action}" ]] #TODO why is this check here ???
       then shift
       fi
-      "$rvm_scripts_path/${rvm_action}" "${rvm_ruby_args[@]}"
+      "$rvm_scripts_path/${rvm_action}" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     cleanup|tools|snapshot|disk-usage|repair|alias|docs|rubygems|migrate|cron|group|wrapper)
-      "$rvm_scripts_path/${rvm_action}" "${rvm_ruby_args[@]}"
+      "$rvm_scripts_path/${rvm_action}" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     upgrade)
       #                  file          action        params
       __rvm_fix_selected_ruby \
-      __rvm_run_wrapper "$rvm_action" "$rvm_action" "${rvm_ruby_args[@]}"
+      __rvm_run_wrapper "$rvm_action" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     autolibs|osx-ssl-certs|fix-permissions)
       #                  file          action        params
-      __rvm_run_wrapper "$rvm_action" "$rvm_action" "${rvm_ruby_args[@]}"
+      __rvm_run_wrapper "$rvm_action" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     do)
@@ -942,8 +943,8 @@ rvm()
       result=0
       # run in a subprocess only when a function, when called via PATH just replace the process
       if rvm_is_a_shell_function no_warning
-      then      "$rvm_scripts_path/set" "$rvm_action" "${rvm_ruby_args[@]}" || result=$?
-      else exec "$rvm_scripts_path/set" "$rvm_action" "${rvm_ruby_args[@]}" || result=$?
+      then      "$rvm_scripts_path/set" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"} || result=$?
+      else exec "$rvm_scripts_path/set" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"} || result=$?
       fi
 
       # Restore the state pre-sets.
@@ -953,13 +954,13 @@ rvm()
       ;;
 
     rvmrc)
-      __rvm_rvmrc_tools "${rvm_ruby_args[@]}"
+      __rvm_rvmrc_tools ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     config-get)
       \typeset __ruby __var
       __ruby=$( __rvm_which ruby )
-      for __var in "${rvm_ruby_args[@]}"
+      for __var in ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       do
         __rvm_ruby_config_get "${__var}" "${__ruby}"
       done
@@ -973,7 +974,7 @@ rvm()
 
     gemset)
       export rvm_ruby_strings
-      "$rvm_scripts_path/gemsets" "${rvm_ruby_args[@]}"
+      "$rvm_scripts_path/gemsets" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       result=$?
       rvm_ruby_strings=""
       if
@@ -991,10 +992,10 @@ rvm()
           fi
           unset gem_prefix
         elif
-          [[ "${rvm_ruby_args[*]}" == rename* ]] || [[ "${rvm_ruby_args[*]}" == move* ]]
+          [[ "${rvm_ruby_args[*]:-}" == rename* ]] || [[ "${rvm_ruby_args[*]:-}" == move* ]]
         then
           \typeset _command _from _to
-          read _command _from _to <<<"${rvm_ruby_args[*]}"
+          read _command _from _to <<<"${rvm_ruby_args[*]:-}"
           if
             [[ "${GEM_HOME:-""}" == "${GEM_HOME%%${rvm_gemset_separator:-@}*}${rvm_gemset_separator:-@}${_from}" ]]
           then
@@ -1035,16 +1036,16 @@ rvm()
 
     automount)
       if [[ -n "$rvm_ruby_string" ]]
-      then rvm_ruby_args=( "$rvm_ruby_string" "${rvm_ruby_args[@]}" )
+      then rvm_ruby_args=( "$rvm_ruby_string" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"} )
       fi
-      "${rvm_scripts_path}/mount" "$rvm_action" "${rvm_ruby_args[@]}"
+      "${rvm_scripts_path}/mount" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     mount|prepare)
       if [[ -n "$rvm_ruby_string" ]]
-      then rvm_ruby_args=( "$rvm_ruby_string" "${rvm_ruby_args[@]}" )
+      then rvm_ruby_args=( "$rvm_ruby_string" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"} )
       fi
-      "${rvm_scripts_path}/$rvm_action" "$rvm_action" "${rvm_ruby_args[@]}"
+      "${rvm_scripts_path}/$rvm_action" "$rvm_action" ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     export)
@@ -1060,7 +1061,7 @@ rvm()
       ;;
 
     which)
-      __rvm_which "${rvm_ruby_args[@]}"
+      __rvm_which ${rvm_ruby_args[@]+"${rvm_ruby_args[@]}"}
       ;;
 
     *)
