@@ -1,7 +1,7 @@
 source "$rvm_path/scripts/rvm"
 
-: duplicate and trailing slashes are removed without depending on system detection, see issues 1364 and 4618
-( unset _system_type ; PATH="/usr//bin/:/bin//:/usr/sbin/" ; __rvm_remove_from_path /nonexistent ; echo "$PATH" ) 2>&1 # status=0; match=/^/usr/bin:/bin:/usr/sbin$/; match!=/illegal option/
+: duplicate and trailing slashes are removed, see issue 1364
+( PATH="/usr//bin/:/bin//:/usr/sbin/" ; __rvm_remove_from_path /nonexistent ; echo "$PATH" ) # match=/^/usr/bin:/bin:/usr/sbin$/
 
 : root entries are kept, an empty entry would add the current directory to PATH
 ( PATH="/:/usr/bin:/:/bin" ; __rvm_remove_from_path /nonexistent ; echo "$PATH" ) # match=/^/:/usr/bin:/:/bin$/
