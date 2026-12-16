@@ -10,9 +10,13 @@
 * Update truffleruby-dev to use builds based on Ubuntu 20.04 [\#5322](https://github.com/rvm/rvm/issues/5322)
 * Install openssl gem for Ruby 3.0.6 [\#5340](https://github.com/rvm/rvm/pull/5340)
 * Speed up Solus requirements check by 25x [\#5472](https://github.com/rvm/rvm/pull/5472/)
+* Update truffleruby-dev to use builds that do not depend on the Ubuntu version [\#5605](https://github.com/rvm/rvm/pull/5605)
+* Recognize "4" as valid MRI Ruby version number [\#5613](https://github.com/rvm/rvm/pull/5613)
+* Added support for doas as sudo replacement (OpenBSD and FreeBSD) [\#5620](https://github.com/rvm/rvm/pull/5620)
 
 #### Bug fixes
 
+* Fix Ruby 3.0-3.2 build failures (3.2 miniruby segfault) with compilers that accept but do not default to C23 (e.g. Apple Clang 17+, Clang on Linux) by disabling C23 auto-detection during configure [\#5650](https://github.com/rvm/rvm/pull/5650)
 * Remove unsupported libclang, libclang-dev, openssl-dev and zlib-dev from Termux requirements, and fix installation by not calling getent [\#5101](https://github.com/rvm/rvm/pull/5101)
 * Allow ruby-head to be installed using ruby 3, not truffleruby [\#5115](https://github.com/rvm/rvm/pull/5115)
 * Fix attempts to install/uninstall ruby picking jruby, mruby or truffleruby instead [\#5116](https://github.com/rvm/rvm/pull/5116)
@@ -44,6 +48,13 @@
 * Update location of homebrew install script on osx [\#5505](https://github.com/rvm/rvm/pull/5505)
 * Fix detection of Homebrew's write permissions when using Workbrew [\#5528](https://github.com/rvm/rvm/pull/5528)
 * Use pkgconf instead of pkg-config on macOS/Homebrew [\#5564](https://github.com/rvm/rvm/pull/5564)
+* Fix autogen.sh call for MRI's on OpenBSD [\#5620](https://github.com/rvm/rvm/pull/5620)
+* Update TruffleRuby dependencies for TruffleRuby 33+ [\#5632](https://github.com/rvm/rvm/pull/5632)
+* Avoid undefined `rvm_shell_nounset` variable [\#5638](https://github.com/rvm/rvm/pull/5638)
+* Fix `unbound variable` errors with `set -u` (nounset) when loading RVM, running its commands and changing into project directories, including environments without `USER` [\#5691](https://github.com/rvm/rvm/pull/5691)
+* Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
+* Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
+* Preserve root PATH entries and normalize trailing slashes when removing paths [\#5698](https://github.com/rvm/rvm/pull/5698)
 
 #### New interpreters
 
@@ -88,6 +99,28 @@
 * 3.2.9 [\#5586](https://github.com/rvm/rvm/pull/5586)
 * 3.4.6 [\#5588](https://github.com/rvm/rvm/pull/5588)
 * 3.4.7 [\#5594](https://github.com/rvm/rvm/pull/5594)
+* 3.3.10 [\#5602](https://github.com/rvm/rvm/pull/5602)
+* 4.0.0-preview2 [\#5604](https://github.com/rvm/rvm/pull/5604)
+* 3.4.8 [\#5608](https://github.com/rvm/rvm/pull/5608)
+* 4.0.0-preview3 [\#5609](https://github.com/rvm/rvm/pull/5609)
+* 4.0.0 [\#5611](https://github.com/rvm/rvm/pull/5611)
+* 4.0.1 [\#5623](https://github.com/rvm/rvm/pull/5623)
+* 3.2.10 [\#5631](https://github.com/rvm/rvm/pull/5631)
+* 3.4.9, 4.0.2 [\#5640](https://github.com/rvm/rvm/pull/5640)
+* 3.2.11, 3.3.11 [\#5644](https://github.com/rvm/rvm/pull/5644)
+* 4.0.3 [\#5646](https://github.com/rvm/rvm/pull/5646)
+* 4.0.4, 4.0.5 [\#5656](https://github.com/rvm/rvm/pull/5656)
+* 3.4.10 [\#5662](https://github.com/rvm/rvm/pull/5662)
+* 4.0.6 [\#5665](https://github.com/rvm/rvm/pull/5665)
+* 3.3.12 [\#5666](https://github.com/rvm/rvm/pull/5666)
+* 4.0.7 [\#5667](https://github.com/rvm/rvm/pull/5667)
+* 3.4.11 [\#5670](https://github.com/rvm/rvm/pull/5670)
+* 4.0.8 [\#5675](https://github.com/rvm/rvm/pull/5675)
+* 3.4.12 [\#5677](https://github.com/rvm/rvm/pull/5677)
+* 3.3.13 [\#5678](https://github.com/rvm/rvm/pull/5678)
+* 4.0.9 [\#5676](https://github.com/rvm/rvm/pull/5676)
+* 4.1.0-preview1 [\#5673](https://github.com/rvm/rvm/pull/5673)
+* 3.3.14, 3.4.13, 4.0.10 [\#5682](https://github.com/rvm/rvm/pull/5682)
 
 ##### TruffleRuby
 
@@ -96,7 +129,7 @@
 * 21.2.0, 21.2.0.1, 21.3.0 [\#5137](https://github.com/rvm/rvm/pull/5137)
 * 22.0.0.2 [\#5177](https://github.com/rvm/rvm/pull/5177)
 * 22.1.0 [\#5206](https://github.com/rvm/rvm/pull/5206)
-* 22.2.0, 22.3.0, 22.3.1, 23.0.0-preview1, 23.0.0, 23.1.0, 23.1.1, 23.1.2, 24.0.0, 24.0.1, 24.0.2, 24.1.0, 24.1.1, 24.1.2, 24.2.0, 24.2.1, 25.0.0
+* 22.2.0, 22.3.0, 22.3.1, 23.0.0-preview1, 23.0.0, 23.1.0, 23.1.1, 23.1.2, 24.0.0, 24.0.1, 24.0.2, 24.1.0, 24.1.1, 24.1.2, 24.2.0, 24.2.1, 25.0.0, 33.0.0, 33.0.1, 34.0.0, 34.0.1, 40.0.0, 40.1.0, 40.1.1
 
 ##### JRuby
 * 9.2.15.0 and 9.2.16.0 [\#5056](https://github.com/rvm/rvm/pull/5056)
@@ -136,10 +169,25 @@
 * 9.4.12.1 [\#5567](https://github.com/rvm/rvm/pull/5567)
 * 9.4.13.0 [\#5573](https://github.com/rvm/rvm/pull/5573)
 * 9.4.14.0 [\#5583](https://github.com/rvm/rvm/pull/5583)
+* 9.4.15.0 [\#5659](https://github.com/rvm/rvm/pull/5659)
+* 9.4.16.0 [\#5689](https://github.com/rvm/rvm/pull/5689)
+* 9.4.16.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
 * 10.0.0.0 [\#5561](https://github.com/rvm/rvm/pull/5561)
 * 10.0.0.1 [\#5567](https://github.com/rvm/rvm/pull/5567)
 * 10.0.1.0 [\#5575](https://github.com/rvm/rvm/pull/5575)
 * 10.0.2.0 [\#5579](https://github.com/rvm/rvm/pull/5579)
+* 10.0.3.0 [\#5634](https://github.com/rvm/rvm/pull/5634)
+* 10.0.4.0 [\#5637](https://github.com/rvm/rvm/pull/5637)
+* 10.0.5.0 [\#5642](https://github.com/rvm/rvm/pull/5642)
+* 10.0.6.0 [\#5660](https://github.com/rvm/rvm/pull/5660)
+* 10.0.7.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.0.8.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.0.8.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
+* 10.1.0.0 [\#5645](https://github.com/rvm/rvm/pull/5645)
+* 10.1.1.0 [\#5664](https://github.com/rvm/rvm/pull/5664)
+* 10.1.2.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.1.3.0 [\#5680](https://github.com/rvm/rvm/pull/5680)
+* 10.1.3.1 [\#5689](https://github.com/rvm/rvm/pull/5689)
 
 ##### Railsexpress patches
 
@@ -201,6 +249,7 @@
 * Migrate from rvm_io.global.ssl.fastly.net to rvm-io.global.ssl.fastly.net to fix domain fronting report from Fastly [\#5438](https://github.com/rvm/rvm/pull/5438)
 * Upgrade github actions and truffleruby version in CI [\#5456](https://github.com/rvm/rvm/pull/5456)
 * Parallelize GitHub Action jobs in CI [\#5458](https://github.com/rvm/rvm/pull/5458)
+* Update TruffleRuby URLs [\#5605](https://github.com/rvm/rvm/pull/5605)
 
 ## [1.29.12](https://github.com/rvm/rvm/releases/tag/1.29.12)
 15 January 2021 - [Full Changelog](https://github.com/rvm/rvm/compare/1.29.11...1.29.12)
