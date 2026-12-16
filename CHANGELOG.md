@@ -55,6 +55,7 @@
 * Fix `parameter not set` errors in zsh with `setopt nounset` (`zsh -u`) when running RVM commands and changing into project directories [\#5692](https://github.com/rvm/rvm/pull/5692)
 * Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
 * Preserve root PATH entries and normalize trailing slashes when removing paths [\#5698](https://github.com/rvm/rvm/pull/5698)
+* Detect Linux Mint and other derivatives as their upstream distribution using `/etc/upstream-release/lsb-release` [\#5414](https://github.com/rvm/rvm/pull/5414)
 
 #### New interpreters
 
