@@ -244,6 +244,7 @@
 * Remove reference to Freenode [\#5317](https://github.com/rvm/rvm/pull/5317)
 * Remove reference to subtrees, as we don't use them anymore [\#5318](https://github.com/rvm/rvm/pull/5318)
 * Fix incorrect example for rvm_make_flags (string changed to array) [\#5425](https://github.com/rvm/rvm/pull/5425)
+* Replace old issue template with issue forms for bug reports and feature requests
 
 #### Infrastructure
 

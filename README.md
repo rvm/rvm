@@ -150,9 +150,9 @@ When in doubt as to whether your issue might relate to another, simply file a ne
 we will mark it as duplicate if it needs to be.  It's always better to file a new ticket and
 let us sort it out than to accidentally add noise to another ticket.
 
-For filing issues, we have prepared a template for you to use. Please try to fill all sections as best as you can.
+For filing issues, we have prepared issue forms for you to use. Please try to fill all sections as best as you can.
 Always make sure to split up each command and its output into its own fenced code block.
-If the output is long, please put it in a separate [gist](https://gist.github.com).
+If the output is long, please attach it as a file (for example `make.log`) to the issue.
 Otherwise it's hard for us to process all the information and respond quickly.
 
 Note that if there is a lot of `debug` or `trace` output you can redirect it to a file with the `>`
