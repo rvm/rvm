@@ -11,6 +11,10 @@ env:
   TERM: ansi
   RVM_SKIP_BREW_UPDATE: true
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   fast-tests:
     strategy:
@@ -38,6 +42,7 @@ jobs:
             test: tests/fail-in-ci/ruby_prepare_mount_comment_test.sh
 
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 120 || 30 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -60,6 +65,7 @@ jobs:
           - 3.2
           - 3.3
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 120 || 30 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -82,6 +88,7 @@ jobs:
           - os: macos-latest
             interpreter: jruby
     runs-on: ${{ matrix.os }}
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 120 || 30 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -101,10 +108,11 @@ jobs:
 
   all-passed:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: always()
     needs:
       - fast-tests
       - failing-on-ruby-3-4-tests
       - alternative-interpreters-tests
     steps:
-      - run: exit ${{ contains(needs.*.result, 'failure') && 1 || 0 }}
+      - run: exit ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && 1 || 0 }}
