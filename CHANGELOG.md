@@ -57,6 +57,10 @@
 * Preserve root PATH entries and normalize trailing slashes when removing paths [\#5698](https://github.com/rvm/rvm/pull/5698)
 * Detect Linux Mint and other derivatives as their upstream distribution using `/etc/upstream-release/lsb-release` [\#5414](https://github.com/rvm/rvm/pull/5414)
 
+#### Documentation
+
+* Document RVM hook locations, events, trust requirements and examples [\#5580](https://github.com/rvm/rvm/issues/5580)
+
 #### New interpreters
 
 ##### MRI
