@@ -56,6 +56,7 @@
 * Fix `file_exists_at_url_command` to work correctly behind a http proxy [\#5639](https://github.com/rvm/rvm/pull/5639)
 * Preserve root PATH entries and normalize trailing slashes when removing paths [\#5698](https://github.com/rvm/rvm/pull/5698)
 * Detect Linux Mint and other derivatives as their upstream distribution using `/etc/upstream-release/lsb-release` [\#5414](https://github.com/rvm/rvm/pull/5414)
+* Fix Ruby 3.1.x source builds and HTTPS certificate verification with OpenSSL 3.6 by backporting ruby/openssl fixes [\#5697](https://github.com/rvm/rvm/pull/5697) [\#5679](https://github.com/rvm/rvm/pull/5679)
 
 #### New interpreters
 
