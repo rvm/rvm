@@ -16,6 +16,7 @@
 
 #### Bug fixes
 
+* Skip the `ps` shell detection in bash and zsh so RVM loads where `ps` is not allowed, e.g. sandboxed agents [\#5596](https://github.com/rvm/rvm/pull/5596)
 * Fix Ruby 3.0-3.2 build failures (3.2 miniruby segfault) with compilers that accept but do not default to C23 (e.g. Apple Clang 17+, Clang on Linux) by disabling C23 auto-detection during configure [\#5650](https://github.com/rvm/rvm/pull/5650)
 * Remove unsupported libclang, libclang-dev, openssl-dev and zlib-dev from Termux requirements, and fix installation by not calling getent [\#5101](https://github.com/rvm/rvm/pull/5101)
 * Allow ruby-head to be installed using ruby 3, not truffleruby [\#5115](https://github.com/rvm/rvm/pull/5115)
